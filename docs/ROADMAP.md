@@ -9,7 +9,7 @@ Phạm vi: HUONG-DAN-CHUNG phần 1 (yêu cầu kỹ thuật) và phần 2 (sả
 | 3 | Gửi yêu cầu đặt mượn qua RabbitMQ | T3 29/12/2026 - T7 02/01/2027 | 5 |
 | 4 | Reservation Worker | CN 03/01/2027 - T5 07/01/2027 | 5 |
 | 5 | Vòng đời Borrowed và Returned | T6 08/01/2027 - T2 11/01/2027 | 4 |
-| 6 | Client và kiểm thử chịu lỗi | T3 12/01/2027 - T6 15/01/2027 | 4 |
+| 6 | Giao diện web và kiểm thử chịu lỗi | T3 12/01/2027 - T6 15/01/2027 | 4 |
 | 7 | Docker hóa toàn hệ thống | T7 16/01/2027 - T3 19/01/2027 | 4 |
 | 8 | README, báo cáo và tổng duyệt | T4 20/01/2027 - CN 24/01/2027 | 5 |
 
@@ -87,18 +87,18 @@ Phạm vi: HUONG-DAN-CHUNG phần 1 (yêu cầu kỹ thuật) và phần 2 (sả
 
 **Commit:** `feat(api): chuyển trạng thái Borrowed/Returned và cập nhật số bản`
 
-## Giai đoạn 6: Client và kiểm thử chịu lỗi (T3 12/01/2027 - T6 15/01/2027)
+## Giai đoạn 6: Giao diện web và kiểm thử chịu lỗi (T3 12/01/2027 - T6 15/01/2027)
 
-**Mục tiêu:** Console client; kiểm thử đủ kịch bản, kể cả khi service tạm dừng.
+**Mục tiêu:** Giao diện web đơn giản, đủ chức năng để test; kiểm thử đủ kịch bản, kể cả khi service tạm dừng.
 
 **Việc cần làm:**
-- [ ] Chạy apply-phase 6, dùng client thao tác đủ chức năng
+- [ ] Chạy apply-phase 6, dùng web: tìm sách, đặt mượn, xem trạng thái, nhận và trả sách
 - [ ] Làm lần lượt các kịch bản trong docs/test-scenarios.md, chụp ảnh/lưu log
 - [ ] Ghi lại kết quả vào bảng kiểm thử của báo cáo
 
 **Báo cáo:** Chương 7 (kết quả thực hiện, kiểm thử)
 
-**Commit:** `feat(client): console client và kịch bản kiểm thử chịu lỗi`
+**Commit:** `feat(web): giao diện web và kịch bản kiểm thử chịu lỗi`
 
 ## Giai đoạn 7: Docker hóa toàn hệ thống (T7 16/01/2027 - T3 19/01/2027)
 

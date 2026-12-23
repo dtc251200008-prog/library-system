@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-    C[Client\nConsole App] -->|HTTP| A[Library API\nASP.NET Core Minimal API]
+    C[Client\nWeb] -->|HTTP| A[Library API\nASP.NET Core Minimal API]
     A -->|publish| Q[(RabbitMQ\nreservation.requests)]
     Q -->|consume| W[Library Worker]
     A --> D[(PostgreSQL)]
@@ -16,7 +16,7 @@ flowchart LR
 | API | ASP.NET Core Minimal API |
 | Message broker | RabbitMQ (RabbitMQ.Client 7.x) |
 | CSDL | PostgreSQL 17 + EF Core |
-| Client | Console App |
+| Client | Web HTML/JS (wwwroot của Library API) |
 | Triển khai | Docker + docker-compose |
 
 ## Máy trạng thái của yêu cầu đặt mượn
