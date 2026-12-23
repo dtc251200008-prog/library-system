@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Library.Api/Library.Api.csproj" />
     <Project Path="src/Library.Shared/Library.Shared.csproj" />
   </Folder>
 </Solution>
