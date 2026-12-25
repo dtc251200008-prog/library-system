@@ -89,6 +89,8 @@ app.MapGet("/users/{userId:int}/reservations", async (int userId, LibraryDbConte
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync()));
 
+app.MapLoanEndpoints();
+
 app.Run();
 
 // Chờ PostgreSQL sẵn sàng rồi tạo bảng và dữ liệu mẫu
