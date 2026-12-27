@@ -14,7 +14,8 @@ builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
-
+app.UseDefaultFiles();
+app.UseStaticFiles();
 await InitDatabaseAsync(app);
 
 // Danh sách sách, lọc theo tên hoặc tác giả: /books?q=...

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thư viện: đặt và mượn sách</title>
+<style>
+  body { font-family: "Segoe UI", sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; color: #1c2733; background: #fff; }
+  h1 { font-size: 1.5rem; border-bottom: 3px solid #1f5c4a; padding-bottom: 8px; }
+  h2 { font-size: 1.1rem; margin-top: 28px; }
+  input, button { font: inherit; padding: 5px 10px; }
+  input[type=number] { width: 70px; }
+  button { background: #1f5c4a; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+  button:disabled { background: #a9b4bd; cursor: default; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #dde3e8; }
+  #msg { position: sticky; top: 0; padding: 10px; background: #eef3f1; min-height: 1.4em; }
+  #msg.error { background: #fbe9e7; color: #9b2318; }
+</style>
+</head>
+<body>
+<h1>Thư viện: đặt và mượn sách</h1>
+<label>Mã người dùng <input id="userId" type="number" min="1" value="1"></label>
+<p id="msg" role="status">Chọn một cuốn sách để đặt.</p>
+
+<h2>Sách</h2>
+<form id="search">
+  <input id="q" placeholder="Tên sách hoặc tác giả">
+  <button>Tìm</button>
+</form>
+<div class="scroll"><table>
+  <thead><tr><th>Mã</th><th>Tên sách</th><th>Tác giả</th><th>Còn / tổng</th><th></th></tr></thead>
+  <tbody id="books"></tbody>
+</table></div>
+
+<h2>Yêu cầu của người dùng</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Yêu cầu</th><th>Mã sách</th><th>Trạng thái</th><th>Cập nhật</th><th>Thao tác</th></tr></thead>
+  <tbody id="reservations"></tbody>
+</table></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function show(text, isError = false) {
+  $('msg').textContent = text;
+  $('msg').className = isError ? 'error' : '';
+}
+
+async function api(url, method = 'GET', body) {
+  const res = await fetch(url, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(`Lỗi ${res.status}: ${data?.message ?? res.statusText}`);
+  return data;
+}
+
+function row(values, buttons) {
+  const tr = document.createElement('tr');
+  for (const v of values) tr.insertCell().textContent = v;
+  const cell = tr.insertCell();
+  for (const [label, onClick, disabled] of buttons) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.disabled = !!disabled;
+    b.onclick = onClick;
+    cell.append(b, ' ');
+  }
+  return tr;
+}
+
+async function loadBooks() {
+  const books = await api('/books?q=' + encodeURIComponent($('q').value));
+  $('books').replaceChildren(...books.map(b => row(
+    [b.id, b.title, b.author, `${b.availableCopies} / ${b.totalCopies}`],
+    [['Đặt', () => reserve(b.id)]])));
+}
+
+async function loadReservations() {
+  const list = await api(`/users/${Number($('userId').value)}/reservations`);
+  $('reservations').replaceChildren(...list.map(r => row(
+    [r.id.slice(0, 8), r.bookId, r.status, new Date(r.updatedAt).toLocaleTimeString('vi-VN')],
+    [['Mượn', () => change(r.id, 'borrow')], ['Trả', () => change(r.id, 'return')]])));
+}
+
+async function refresh() {
+  try { await Promise.all([loadBooks(), loadReservations()]); }
+  catch (e) { $('reservations').replaceChildren(); show(e.message, true); }
+}
+
+async function reserve(bookId) {
+  try {
+    const r = await api('/reservations', 'POST', { userId: Number($('userId').value), bookId });
+    show(`Đã gửi yêu cầu ${r.id.slice(0, 8)}: ${r.status}`);
+    await refresh();
+  } catch (e) { show(e.message, true); }
+}
+
+async function change(id, action) {
+  try {
+    const r = await api(`/reservations/${id}/${action}`, 'PUT');
+    show(`Yêu cầu ${id.slice(0, 8)} chuyển sang ${r.status}`);
+    await refresh();
+  } catch (e) { show(e.message, true); }
+}
+
+$('search').onsubmit = e => { e.preventDefault(); refresh(); };
+$('userId').onchange = refresh;
+refresh();
+setInterval(() => loadBooks().then(loadReservations).catch(() => {}), 2000);
+</script>
+</body>
+</html>
